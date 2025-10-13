@@ -1,0 +1,51 @@
+#app-content #mfa-provider-admin.form { max-width: 860px; }
+
+#app-content #mfa-provider-admin .card {
+  background: var(--color-main-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 14px 0;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+}
+#app-content #mfa-provider-admin .card-title {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  color: var(--color-text-maxcontrast);
+}
+
+#app-content #mfa-provider-admin .form-row {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+#app-content #mfa-provider-admin .form-label { white-space: nowrap; color: var(--color-text-maxcontrast); }
+
+#app-content #mfa-provider-admin .form-control input[type="text"],
+#app-content #mfa-provider-admin .form-control input[type="number"],
+#app-content #mfa-provider-admin .form-control input[type="email"],
+#app-content #mfa-provider-admin .form-control input[type="url"],
+#app-content #mfa-provider-admin .form-control select,
+#app-content #mfa-provider-admin .form-control textarea {
+  width: 100%;
+  max-width: 640px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  margin: 0;
+}
+#app-content #mfa-provider-admin .form-control input[type="checkbox"] {
+  width: 18px; height: 18px; vertical-align: middle; transform: translateY(1px);
+}
+
+#app-content #mfa-provider-admin .hint { margin: 6px 0 0; color: var(--color-text-lighter); }
+#app-content #mfa-provider-admin .form-actions { margin-top: 16px; }
+
+#app-content #mfa-provider-admin .desc {
+  margin: 0 0 10px 0;
+  color: var(--color-text-lighter);
+  font-size: 0.9em;
+  line-height: 1.4;
+}

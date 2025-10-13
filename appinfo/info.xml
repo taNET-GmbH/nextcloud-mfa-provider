@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<info>
+	<id>mfa_provider</id>
+	<name>Nextcloud MFA Provider</name>
+	<summary>MFA Provider</summary>
+	<description>A multi-factor provider with sms and / or mail token.</description>
+	<version>0.1.0-alpha</version>
+	<licence>agpl</licence>
+	<author>Marius Preuss</author>
+	<namespace>MfaProvider</namespace>
+	<category>security</category>
+	<dependencies>
+		<nextcloud min-version="31" max-version="31"/>
+	</dependencies>
+	<settings>
+		<admin>OCA\MfaProvider\Settings\Admin</admin>
+		<admin-section>OCA\MfaProvider\Settings\AdminSection</admin-section>
+	</settings>
+	<two-factor-providers>
+		<provider>OCA\MfaProvider\Provider\MfaProvider</provider>
+	</two-factor-providers>
+	<ocsid>0</ocsid>
+</info>

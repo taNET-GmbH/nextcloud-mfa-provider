@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\MfaProvider\Service;
+
+use OCA\MfaProvider\AppInfo\Application;
+use OCP\Http\Client\IClientService;
+use OCP\IConfig;
+use OCP\IUser;
+
+final class SmsApiChannel implements IChannel {
+
+    private IClient $client;
+
+    public function __construct(
+        private IConfig $config,
+        IClientService $clientService
+    ) {
+        $this->client = $clientService->newClient();
+    }
+
+    public function send(string $challenge, string $receiver): bool {
+        $apiUrl = $this->config->getAppValue(Application::APP_ID, 'sms_api_host');
+        $paramPhone = $this->config->getAppValue(Application::APP_ID, 'sms_api_phone');
+        $paramMsg = $this->config->getAppValue(Application::APP_ID, 'sms_api_challenge');
+
+        $params = [
+            $paramPhone => $receiver,
+            $paramMsg   => "Your verification code is: $token",
+        ];
+
+        $qs  = http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+        $separator = (str_contains($apiUrl, '?') ? '&' : '?');
+        $finalUrl = $apiUrl . $separator . $qs;
+
+        try {
+
+            // TODO Optional verify ['timeout' => 10, 'verify'  => false]
+
+            $resp = $this->client->get($finalUrl, ['timeout' => 10]); 
+            $status = $resp->getStatusCode();
+
+            if ($status >= 200 && $status < 300) {
+                return true;
+            }
+
+            return false;
+
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+}

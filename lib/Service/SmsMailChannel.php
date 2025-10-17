@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace OCA\MfaProvider\Service;
 
 use OCA\MfaProvider\AppInfo\Application;
+use OCP\Mail\IMailer;
+use OCP\IConfig;
 
 final class SmsMailChannel implements IChannel {
 
     public function __construct(
-        private \OCP\Mail\IMailer $mailer,
+        private IMailer $mailer,
         private IConfig $config
     ) {}
 

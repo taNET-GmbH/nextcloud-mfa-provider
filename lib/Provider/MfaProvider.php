@@ -6,25 +6,39 @@ namespace OCA\MfaProvider\Provider;
 
 use OCA\MfaProvider\AppInfo\Application;
 use OCA\MfaProvider\Service\IChallengeStore;
+use OCA\MfaProvider\Service\ICodeGenerator;
+use OCA\MfaProvider\Service\ILdapProxy;
+use OCA\MfaProvider\Service\EmailChannel;
+use OCA\MfaProvider\Service\SmsApiChannel;
+use OCA\MfaProvider\Service\SmsMailChannel;
+use OCP\Accounts\IAccountManager;
 use OCP\Authentication\TwoFactorAuth\IProvider;
 use OCP\IUser;
 use OCP\Template;
+use OCP\IConfig;
 
 class MfaProvider implements IProvider {
     
     public function __construct(
-        private IChallengeStore $challengeStore
+        private IConfig $config,
+        private IChallengeStore $challengeStore,
+        private ICodeGenerator $codeGenerator,
+        private ILdapProxy $ldapProxy,
+        private IAccountManager $accountManager,
+        private EmailChannel $mail,
+        private SmsApiChannel $smsApi,
+        private SmsMailChannel $smsMail
     ) {}
 
-    public function getId() : string   {
+    public function getId(): string   {
             return Application::APP_ID;
     }
 
-    public function getDisplayName() : string {
+    public function getDisplayName(): string {
             return 'MFA Anbieter';
     }
 
-    public function getDescription() :string {
+    public function getDescription(): string {
             return 'Ein Multi-Faktor-Anbieter mit SMS- und/oder E-Mail-Token.';
     }
     
@@ -32,13 +46,44 @@ class MfaProvider implements IProvider {
         return true;
     }
 
-    public function getTemplate(IUser $user) : Template {    
-        $token = (string)random_int(100000, 999999);
-        $this->challengeStore->storeChallenge($user, $token, 300);
+    public function getTemplate(IUser $user): Template {
+        $length = $this->config->getAppValue(Application::APP_ID, 'token_length');
+        $timeout = $this->config->getAppValue(Application::APP_ID, 'token_timeout');
+        $challenge = $this->codeGenerator->generate((int)$length);
+        $this->challengeStore->storeChallenge($user, $challenge, (int)$timeout);
+        $this->sendChallenge($user, $challenge);
         return new Template(Application::APP_ID, 'challenge');
     }
         
-    public function verifyChallenge(IUser $user, string $challenge) : bool {
+    public function verifyChallenge(IUser $user, string $challenge): bool {
         return $this->challengeStore->validateChallenge($user, $challenge);
+    }
+
+    private function sendChallenge(IUser $user, string $challenge): bool {
+        $smsOverApiEnabled = $this->config->getAppValue(Application::APP_ID, 'sms_over_api_enabled');
+        $smsOverMailEnabled = $this->config->getAppValue(Application::APP_ID, 'sms_over_mail_enabled');
+        $mailEnabled = $this->config->getAppValue(Application::APP_ID, 'mail_enabled');
+
+        $ldapEnable = $this->config->getAppValue(Application::APP_ID, 'ldap_enable');
+
+        $account = $this->accountManager->getAccount($user);
+        $phone = $account->getProperty(IAccountManager::PROPERTY_PHONE)->getValue();
+        if($ldapEnable) {
+            $ldapField = $this->config->getAppValue(Application::APP_ID, 'ldap_field');
+            $phone = $this->ldapProxy->getAttribute($user, $ldapField);
+        }
+        $mail = $account->getProperty(IAccountManager::PROPERTY_EMAIL)->getValue();
+
+        if($smsOverApiEnabled) {
+            $this->smsApi->send($challenge, $phone);
+        }
+
+        if($smsOverMailEnabled) {
+            $this->smsMail->send($challenge, $phone);
+        }
+
+        if($mailEnabled) {
+            $this->mail->send($challenge, $mail);
+        }
     }
 }

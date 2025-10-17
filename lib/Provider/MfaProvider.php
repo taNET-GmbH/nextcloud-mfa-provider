@@ -59,7 +59,7 @@ class MfaProvider implements IProvider {
         return $this->challengeStore->validateChallenge($user, $challenge);
     }
 
-    private function sendChallenge(IUser $user, string $challenge): bool {
+    private function sendChallenge(IUser $user, string $challenge): void {
         $smsOverApiEnabled = $this->config->getAppValue(Application::APP_ID, 'sms_over_api_enabled');
         $smsOverMailEnabled = $this->config->getAppValue(Application::APP_ID, 'sms_over_mail_enabled');
         $mailEnabled = $this->config->getAppValue(Application::APP_ID, 'mail_enabled');

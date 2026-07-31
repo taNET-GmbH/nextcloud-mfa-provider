@@ -14,7 +14,7 @@ final class SmsMailChannel implements IChannel {
     public function __construct(
         private IMailer $mailer,
         private IConfig $config,
-        private ReceiverResolver $receiverResolver
+        private IReceiverResolver $receiverResolver
     ) {}
 
     public function getName(): string {

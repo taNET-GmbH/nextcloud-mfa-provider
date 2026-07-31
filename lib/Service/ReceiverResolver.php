@@ -9,7 +9,7 @@ use OCP\Accounts\IAccountManager;
 use OCP\IConfig;
 use OCP\IUser;
 
-final class ReceiverResolver {
+final class ReceiverResolver implements IReceiverResolver {
 
     public function __construct(
         private IConfig $config,

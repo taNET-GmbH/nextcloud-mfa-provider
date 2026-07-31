@@ -16,7 +16,7 @@ final class SmsApiChannel implements IChannel {
 
     public function __construct(
         private IConfig $config,
-        private ReceiverResolver $receiverResolver,
+        private IReceiverResolver $receiverResolver,
         IClientService $clientService
     ) {
         $this->client = $clientService->newClient();

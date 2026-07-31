@@ -26,7 +26,7 @@ A two-factor authentication provider for Nextcloud that sends one-time login cod
 
    ```bash
    cd /path/to/nextcloud/apps
-   git clone https://github.com/<you>/nextcloud-mfa-provider.git mfa_provider
+   git clone https://github.com/taNET-GmbH/nextcloud-mfa-provider.git mfa_provider
    ```
 
 2. Enable the app:

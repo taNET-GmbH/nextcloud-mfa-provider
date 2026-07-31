@@ -23,12 +23,16 @@ final class ChallengeStore implements IChallengeStore {
     }
 
     public function validateChallenge(IUser $user, string $challenge): bool {
-        $key = $this->key($user);
-        $cached = $this->cache->get($key);
-        if ($cached === null) {
+        $challenge = trim($challenge);
+        if ($challenge === '') {
             return false;
         }
-        $ok = hash_equals((string)$cached, trim($challenge));
+        $key = $this->key($user);
+        $cached = $this->cache->get($key);
+        if (!is_string($cached) || $cached === '') {
+            return false;
+        }
+        $ok = hash_equals($cached, $challenge);
         if ($ok) {
             $this->cache->remove($key);
         }

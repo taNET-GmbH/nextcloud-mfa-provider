@@ -47,10 +47,16 @@ class MfaProvider implements IProvider {
     }
 
     public function getTemplate(IUser $user): Template {
-        $length = $this->config->getAppValue(Application::APP_ID, 'token_length');
-        $timeout = $this->config->getAppValue(Application::APP_ID, 'token_timeout');
-        $challenge = $this->codeGenerator->generate((int)$length);
-        $this->challengeStore->storeChallenge($user, $challenge, (int)$timeout);
+        $length = (int)$this->config->getAppValue(Application::APP_ID, 'token_length', '6');
+        $timeout = (int)$this->config->getAppValue(Application::APP_ID, 'token_timeout', '120');
+        if ($length < 1) {
+            $length = 6;
+        }
+        if ($timeout < 1) {
+            $timeout = 120;
+        }
+        $challenge = $this->codeGenerator->generate($length);
+        $this->challengeStore->storeChallenge($user, $challenge, $timeout);
         $this->sendChallenge($user, $challenge);
         return new Template(Application::APP_ID, 'challenge');
     }

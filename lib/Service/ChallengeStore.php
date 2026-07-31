@@ -39,11 +39,28 @@ final class ChallengeStore implements IChallengeStore {
         return $ok;
     }
 
+    public function hasChallenge(IUser $user): bool {
+        $cached = $this->cache->get($this->key($user));
+        return is_string($cached) && $cached !== '';
+    }
+
     public function clearChallenge(IUser $user): void {
         $this->cache->remove($this->key($user));
     }
 
+    public function startSendCooldown(IUser $user, int $ttlSeconds): void {
+        $this->cache->set($this->cooldownKey($user), '1', $ttlSeconds);
+    }
+
+    public function isSendCooldownActive(IUser $user): bool {
+        return $this->cache->get($this->cooldownKey($user)) !== null;
+    }
+
     private function key(IUser $user): string {
         return 'mfa_challenge_' . $user->getUID();
+    }
+
+    private function cooldownKey(IUser $user): string {
+        return 'mfa_cooldown_' . $user->getUID();
     }
 }

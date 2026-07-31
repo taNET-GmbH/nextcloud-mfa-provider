@@ -16,11 +16,15 @@ use OCP\Authentication\TwoFactorAuth\IProvider;
 use OCP\IUser;
 use OCP\Template;
 use OCP\IConfig;
+use OCP\IRequest;
 
 class MfaProvider implements IProvider {
-    
+
+    private const SEND_COOLDOWN = 30;
+
     public function __construct(
         private IConfig $config,
+        private IRequest $request,
         private IChallengeStore $challengeStore,
         private ICodeGenerator $codeGenerator,
         private ILdapProxy $ldapProxy,
@@ -47,6 +51,26 @@ class MfaProvider implements IProvider {
     }
 
     public function getTemplate(IUser $user): Template {
+        $resendRequested = $this->request->getParam('resend') === '1';
+        $needsSend = $resendRequested || !$this->challengeStore->hasChallenge($user);
+
+        $throttled = false;
+        if ($needsSend) {
+            if ($this->challengeStore->isSendCooldownActive($user)) {
+                $throttled = true;
+            } else {
+                $this->createAndSendChallenge($user);
+            }
+        }
+
+        $template = new Template(Application::APP_ID, 'challenge');
+        $template->assign('throttled', $throttled);
+        $template->assign('cooldown', self::SEND_COOLDOWN);
+        $template->assign('redirectUrl', (string)$this->request->getParam('redirect_url', ''));
+        return $template;
+    }
+
+    private function createAndSendChallenge(IUser $user): void {
         $length = (int)$this->config->getAppValue(Application::APP_ID, 'token_length', '6');
         $timeout = (int)$this->config->getAppValue(Application::APP_ID, 'token_timeout', '120');
         if ($length < 1) {
@@ -57,8 +81,8 @@ class MfaProvider implements IProvider {
         }
         $challenge = $this->codeGenerator->generate($length);
         $this->challengeStore->storeChallenge($user, $challenge, $timeout);
+        $this->challengeStore->startSendCooldown($user, self::SEND_COOLDOWN);
         $this->sendChallenge($user, $challenge);
-        return new Template(Application::APP_ID, 'challenge');
     }
         
     public function verifyChallenge(IUser $user, string $challenge): bool {

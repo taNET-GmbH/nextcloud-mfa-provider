@@ -20,7 +20,7 @@ use OCP\IRequest;
 
 class MfaProvider implements IProvider {
 
-    private const SEND_COOLDOWN = 30;
+    private const DEFAULT_SEND_COOLDOWN = 30;
 
     public function __construct(
         private IConfig $config,
@@ -65,7 +65,7 @@ class MfaProvider implements IProvider {
 
         $template = new Template(Application::APP_ID, 'challenge');
         $template->assign('throttled', $throttled);
-        $template->assign('cooldown', self::SEND_COOLDOWN);
+        $template->assign('cooldown', $this->getSendCooldown());
         $template->assign('redirectUrl', (string)$this->request->getParam('redirect_url', ''));
         return $template;
     }
@@ -81,8 +81,13 @@ class MfaProvider implements IProvider {
         }
         $challenge = $this->codeGenerator->generate($length);
         $this->challengeStore->storeChallenge($user, $challenge, $timeout);
-        $this->challengeStore->startSendCooldown($user, self::SEND_COOLDOWN);
+        $this->challengeStore->startSendCooldown($user, $this->getSendCooldown());
         $this->sendChallenge($user, $challenge);
+    }
+
+    private function getSendCooldown(): int {
+        $cooldown = (int)$this->config->getAppValue(Application::APP_ID, 'resend_cooldown', (string)self::DEFAULT_SEND_COOLDOWN);
+        return $cooldown < 1 ? self::DEFAULT_SEND_COOLDOWN : $cooldown;
     }
         
     public function verifyChallenge(IUser $user, string $challenge): bool {

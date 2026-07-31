@@ -20,6 +20,7 @@ final class AdminOptions
         'provider_enabled' => self::TYPE_BOOL,
         'token_length' => self::TYPE_INT,
         'token_timeout' => self::TYPE_INT,
+        'resend_cooldown' => self::TYPE_INT,
         'mail_enabled' => self::TYPE_BOOL,
         'mail_sender' => self::TYPE_STRING,
         'sms_over_api_enabled' => self::TYPE_BOOL,

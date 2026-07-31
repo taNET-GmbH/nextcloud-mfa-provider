@@ -36,6 +36,13 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
         <input id="token_timeout" type="number" min="10" step="1" value="<?= $h($_['token_timeout'] ?? '300') ?>">
       </div>
     </div>
+
+    <div class="form-row">
+      <label class="form-label" for="resend_cooldown">Wartezeit für neuen Code (Sekunden)</label>
+      <div class="form-control">
+        <input id="resend_cooldown" type="number" min="1" step="1" value="<?= $h($_['resend_cooldown'] !== '' ? $_['resend_cooldown'] : '30') ?>">
+      </div>
+    </div>
   </div>
 
   <!-- E-Mail -->

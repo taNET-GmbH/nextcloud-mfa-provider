@@ -21,6 +21,9 @@ class Application extends App implements IBootstrap
     public function register(IRegistrationContext $context): void
     {
         $context->registerServiceAlias(\OCA\MfaProvider\Service\IChallengeStore::class, \OCA\MfaProvider\Service\ChallengeStore::class);
+        $context->registerServiceAlias(\OCA\MfaProvider\Service\ICodeGenerator::class, \OCA\MfaProvider\Service\CodeGenerator::class);
+        $context->registerServiceAlias(\OCA\MfaProvider\Service\ILdapProxy::class, \OCA\MfaProvider\Service\LdapProxy::class);
+        $context->registerServiceAlias(\OCA\MfaProvider\Service\IReceiverResolver::class, \OCA\MfaProvider\Service\ReceiverResolver::class);
     }
 
     public function boot(IBootContext $context): void

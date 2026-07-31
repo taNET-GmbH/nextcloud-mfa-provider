@@ -16,6 +16,14 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     <p class="desc">Grundlegende Einstellungen für die Token-Erzeugung und -Gültigkeit.</p>
 
     <div class="form-row">
+      <label class="form-label" for="provider_enabled">MFA-Anbieter aktivieren</label>
+      <div class="form-control">
+        <input id="provider_enabled" type="checkbox" <?= !empty($_['provider_enabled']) ? 'checked' : '' ?>>
+        <p class="hint">Solange deaktiviert, wird bei der Anmeldung kein zweiter Faktor über diese App verlangt.</p>
+      </div>
+    </div>
+
+    <div class="form-row">
       <label class="form-label" for="token_length">Token-Länge</label>
       <div class="form-control">
         <input id="token_length" type="number" min="4" step="1" value="<?= $h($_['token_length'] ?? '6') ?>">
@@ -26,6 +34,13 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
       <label class="form-label" for="token_timeout">Token-Timeout (Sekunden)</label>
       <div class="form-control">
         <input id="token_timeout" type="number" min="10" step="1" value="<?= $h($_['token_timeout'] ?? '300') ?>">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label" for="resend_cooldown">Wartezeit für neuen Code (Sekunden)</label>
+      <div class="form-control">
+        <input id="resend_cooldown" type="number" min="1" step="1" value="<?= $h($_['resend_cooldown'] !== '' ? $_['resend_cooldown'] : '30') ?>">
       </div>
     </div>
   </div>
@@ -117,9 +132,9 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     <p class="desc">Wenn die LDAP-App aktiv ist, kann die Mobilnummer direkt aus einem LDAP-Feld gelesen werden.</p>
 
     <div class="form-row">
-      <label class="form-label" for="ldap-enabled">LDAP verwenden</label>
+      <label class="form-label" for="ldap_enable">LDAP verwenden</label>
       <div class="form-control">
-        <input id="ldap-enabled" type="checkbox"
+        <input id="ldap_enable" type="checkbox"
           <?= (!empty($_['ldap_available']) && !empty($_['ldap_enable'])) ? 'checked' : '' ?>
           <?= empty($_['ldap_available']) ? 'disabled' : '' ?>>
         <?php if (empty($_['ldap_available'])): ?>
@@ -129,9 +144,9 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     </div>
 
     <div class="form-row">
-      <label class="form-label" for="ldap-field">LDAP-Attribut</label>
+      <label class="form-label" for="ldap_field">LDAP-Attribut</label>
       <div class="form-control">
-        <input id="ldap-field" type="text" value="<?= $h($_['ldap_field'] ?? 'otherMobile') ?>"
+        <input id="ldap_field" type="text" value="<?= $h($_['ldap_field'] ?? 'otherMobile') ?>"
           placeholder="z.B. otherMobile"
           <?= (!empty($_['ldap_available']) && !empty($_['ldap_enable'])) ? '' : 'disabled' ?>>
       </div>

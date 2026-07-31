@@ -125,9 +125,9 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     <p class="desc">Wenn die LDAP-App aktiv ist, kann die Mobilnummer direkt aus einem LDAP-Feld gelesen werden.</p>
 
     <div class="form-row">
-      <label class="form-label" for="ldap-enabled">LDAP verwenden</label>
+      <label class="form-label" for="ldap_enable">LDAP verwenden</label>
       <div class="form-control">
-        <input id="ldap-enabled" type="checkbox"
+        <input id="ldap_enable" type="checkbox"
           <?= (!empty($_['ldap_available']) && !empty($_['ldap_enable'])) ? 'checked' : '' ?>
           <?= empty($_['ldap_available']) ? 'disabled' : '' ?>>
         <?php if (empty($_['ldap_available'])): ?>
@@ -137,9 +137,9 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     </div>
 
     <div class="form-row">
-      <label class="form-label" for="ldap-field">LDAP-Attribut</label>
+      <label class="form-label" for="ldap_field">LDAP-Attribut</label>
       <div class="form-control">
-        <input id="ldap-field" type="text" value="<?= $h($_['ldap_field'] ?? 'otherMobile') ?>"
+        <input id="ldap_field" type="text" value="<?= $h($_['ldap_field'] ?? 'otherMobile') ?>"
           placeholder="z.B. otherMobile"
           <?= (!empty($_['ldap_available']) && !empty($_['ldap_enable'])) ? '' : 'disabled' ?>>
       </div>

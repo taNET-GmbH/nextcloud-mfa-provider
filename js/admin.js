@@ -1,33 +1,20 @@
 (function () {
   function url(p) { return OC.generateUrl(p); }
   function el(id) { return document.getElementById(id); }
-  function val(id) { const e = el(id); return e ? e.value : ''; }
-  function checked(id) { const e = el(id); return e && e.checked ? '1' : '0'; }
   function enable(id, on) { const e = el(id); if (e) e.disabled = !on; }
 
   function syncLdapField() {
-    const on = el('ldap-enabled')?.checked === true;
-    enable('ldap-field', on);
+    const on = el('ldap_enable')?.checked === true;
+    enable('ldap_field', on);
   }
 
   async function save() {
     const body = new URLSearchParams();
 
-    body.set('provider_enabled', checked('provider_enabled'));
-    body.set('sms_over_api_enabled', checked('sms_over_api_enabled'));
-    body.set('sms_over_mail_enabled', checked('sms_over_mail_enabled'));
-    body.set('mail_enabled', checked('mail_enabled'));
-    body.set('ldap_enabled', checked('ldap-enabled'));
-    body.set('sms_api_ignore_ssl', checked('sms_api_ignore_ssl'));
-
-    body.set('token_length', String(val('token_length') || '6'));
-    body.set('token_timeout', String(val('token_timeout') || '300'));
-    body.set('mail_sender', String(val('mail_sender') || ''));
-    body.set('sms_mail_suffix', String(val('sms_mail_suffix') || ''));
-    body.set('sms_api_host', String(val('sms_api_host') || ''));
-    body.set('sms_api_phone', String(val('sms_api_phone') || ''));
-    body.set('sms_api_challenge', String(val('sms_api_challenge') || ''));
-    body.set('ldap_field', String(val('ldap-field') || ''));
+    // Every input's id is its config key; see AdminOptions.php for the schema.
+    document.querySelectorAll('#mfa-provider-admin input[id]').forEach((e) => {
+      body.set(e.id, e.type === 'checkbox' ? (e.checked ? '1' : '0') : e.value);
+    });
 
     const resp = await fetch(url('/apps/mfa_provider/admin/save'), {
       method: 'POST',

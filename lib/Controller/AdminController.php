@@ -27,6 +27,7 @@ class AdminController extends Controller
 
     #[AuthorizedAdminSetting(settings: AdminSettings::class)]
     public function save(
+        bool $provider_enabled,
         bool $sms_over_api_enabled, bool $sms_over_mail_enabled, bool $mail_enabled,
         int $token_length, int $token_timeout,
         string $mail_sender, string $sms_mail_suffix,
@@ -34,6 +35,7 @@ class AdminController extends Controller
         string $sms_api_phone, string $sms_api_challenge,
         string $ldap_field, bool $ldap_enabled,
     ): JSONResponse {
+        $this->config->setAppValue(Application::APP_ID, "provider_enabled", $provider_enabled);
         $this->config->setAppValue(Application::APP_ID, "sms_over_api_enabled", $sms_over_api_enabled);
         $this->config->setAppValue(Application::APP_ID, "sms_over_mail_enabled", $sms_over_mail_enabled);
         $this->config->setAppValue(Application::APP_ID, "mail_enabled", $mail_enabled);

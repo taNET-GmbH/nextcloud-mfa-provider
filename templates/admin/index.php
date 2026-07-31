@@ -16,6 +16,14 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     <p class="desc">Grundlegende Einstellungen für die Token-Erzeugung und -Gültigkeit.</p>
 
     <div class="form-row">
+      <label class="form-label" for="provider_enabled">MFA-Anbieter aktivieren</label>
+      <div class="form-control">
+        <input id="provider_enabled" type="checkbox" <?= !empty($_['provider_enabled']) ? 'checked' : '' ?>>
+        <p class="hint">Solange deaktiviert, wird bei der Anmeldung kein zweiter Faktor über diese App verlangt.</p>
+      </div>
+    </div>
+
+    <div class="form-row">
       <label class="form-label" for="token_length">Token-Länge</label>
       <div class="form-control">
         <input id="token_length" type="number" min="4" step="1" value="<?= $h($_['token_length'] ?? '6') ?>">

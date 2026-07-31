@@ -13,6 +13,7 @@
   async function save() {
     const body = new URLSearchParams();
 
+    body.set('provider_enabled', checked('provider_enabled'));
     body.set('sms_over_api_enabled', checked('sms_over_api_enabled'));
     body.set('sms_over_mail_enabled', checked('sms_over_mail_enabled'));
     body.set('mail_enabled', checked('mail_enabled'));

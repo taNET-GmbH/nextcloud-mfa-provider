@@ -25,6 +25,7 @@ class Admin implements ISettings
 
         $params = [
             'ldap_available' => $ldapAvailable,
+            'provider_enabled' => $this->config->getAppValue(Application::APP_ID, 'provider_enabled'),
             'sms_over_api_enabled' => $this->config->getAppValue(Application::APP_ID, 'sms_over_api_enabled'),
             'sms_over_mail_enabled' => $this->config->getAppValue(Application::APP_ID, 'sms_over_mail_enabled'),
             'mail_enabled' => $this->config->getAppValue(Application::APP_ID, 'mail_enabled'),

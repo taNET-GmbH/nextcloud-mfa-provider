@@ -47,7 +47,7 @@ class MfaProvider implements IProvider {
     }
     
     public function isTwoFactorAuthEnabledForUser(IUser $user): bool {
-        return true;
+        return $this->config->getAppValue(Application::APP_ID, 'provider_enabled', '0') === '1';
     }
 
     public function getTemplate(IUser $user): Template {

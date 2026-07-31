@@ -8,6 +8,7 @@ use OCA\MfaProvider\AppInfo\Application;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IConfig;
+use OCP\IUser;
 
 final class SmsApiChannel implements IChannel {
 
@@ -15,12 +16,22 @@ final class SmsApiChannel implements IChannel {
 
     public function __construct(
         private IConfig $config,
+        private ReceiverResolver $receiverResolver,
         IClientService $clientService
     ) {
         $this->client = $clientService->newClient();
     }
 
-    public function send(string $challenge, string $receiver): bool {
+    public function getName(): string {
+        return 'sms-api';
+    }
+
+    public function isEnabled(): bool {
+        return $this->config->getAppValue(Application::APP_ID, 'sms_over_api_enabled') === '1';
+    }
+
+    public function send(string $challenge, IUser $user): bool {
+        $receiver = $this->receiverResolver->getPhone($user);
         $apiUrl = $this->config->getAppValue(Application::APP_ID, 'sms_api_host');
         $paramPhone = $this->config->getAppValue(Application::APP_ID, 'sms_api_phone');
         $paramMsg = $this->config->getAppValue(Application::APP_ID, 'sms_api_challenge');

@@ -7,15 +7,26 @@ namespace OCA\MfaProvider\Service;
 use OCA\MfaProvider\AppInfo\Application;
 use OCP\Mail\IMailer;
 use OCP\IConfig;
+use OCP\IUser;
 
 final class SmsMailChannel implements IChannel {
 
     public function __construct(
         private IMailer $mailer,
-        private IConfig $config
+        private IConfig $config,
+        private ReceiverResolver $receiverResolver
     ) {}
 
-    public function send(string $challenge, string $receiver): bool {
+    public function getName(): string {
+        return 'sms-mail';
+    }
+
+    public function isEnabled(): bool {
+        return $this->config->getAppValue(Application::APP_ID, 'sms_over_mail_enabled') === '1';
+    }
+
+    public function send(string $challenge, IUser $user): bool {
+        $receiver = $this->receiverResolver->getPhone($user);
         $suffix = $this->config->getAppValue(Application::APP_ID, 'sms_mail_suffix');
         if ($receiver === '' || $suffix === '') {
             return false;

@@ -9,8 +9,10 @@ use OCA\MfaProvider\Service\IChallengeStore;
 use OCA\MfaProvider\Service\ICodeGenerator;
 use OCA\MfaProvider\Service\ILdapProxy;
 use OCA\MfaProvider\Service\EmailChannel;
+use OCA\MfaProvider\Service\IChannel;
 use OCA\MfaProvider\Service\SmsApiChannel;
 use OCA\MfaProvider\Service\SmsMailChannel;
+use Psr\Log\LoggerInterface;
 use OCP\Accounts\IAccountManager;
 use OCP\Authentication\TwoFactorAuth\IProvider;
 use OCP\IUser;
@@ -31,7 +33,8 @@ class MfaProvider implements IProvider {
         private IAccountManager $accountManager,
         private EmailChannel $mail,
         private SmsApiChannel $smsApi,
-        private SmsMailChannel $smsMail
+        private SmsMailChannel $smsMail,
+        private LoggerInterface $logger
     ) {}
 
     public function getId(): string   {
@@ -110,15 +113,33 @@ class MfaProvider implements IProvider {
         $mail = $account->getProperty(IAccountManager::PROPERTY_EMAIL)->getValue();
 
         if($smsOverApiEnabled) {
-            $this->smsApi->send($challenge, $phone);
+            $this->trySend($this->smsApi, 'sms-api', $user, $challenge, $phone);
         }
 
         if($smsOverMailEnabled) {
-            $this->smsMail->send($challenge, $phone);
+            $this->trySend($this->smsMail, 'sms-mail', $user, $challenge, $phone);
         }
 
         if($mailEnabled) {
-            $this->mail->send($challenge, $mail);
+            $this->trySend($this->mail, 'mail', $user, $challenge, $mail);
+        }
+    }
+
+    private function trySend(IChannel $channel, string $channelName, IUser $user, string $challenge, string $receiver): void {
+        try {
+            if (!$channel->send($challenge, $receiver)) {
+                $this->logger->warning('MFA challenge for user {user} was not sent via {channel} (missing receiver or incomplete configuration)', [
+                    'user' => $user->getUID(),
+                    'channel' => $channelName,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            $this->logger->error('Sending MFA challenge for user {user} via {channel} failed: {message}', [
+                'user' => $user->getUID(),
+                'channel' => $channelName,
+                'message' => $e->getMessage(),
+                'exception' => $e,
+            ]);
         }
     }
 }

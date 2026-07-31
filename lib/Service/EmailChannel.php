@@ -16,10 +16,17 @@ final class EmailChannel implements IChannel {
     ) {}
 
     public function send(string $challenge, string $receiver): bool {
+        if ($receiver === '') {
+            return false;
+        }
+
         $from = $this->config->getAppValue(Application::APP_ID, 'mail_sender');
-        
+
         $msg = $this->mailer->createMessage();
-        $msg->setFrom([$from => 'MFA'])->setTo([$receiver])->setSubject('Ihr MFA-Code')->setPlainBody("Code: $challenge");
+        if ($from !== '') {
+            $msg->setFrom([$from => 'MFA']);
+        }
+        $msg->setTo([$receiver])->setSubject('Ihr MFA-Code')->setPlainBody("Code: $challenge");
         $this->mailer->send($msg);
         return true;
     }

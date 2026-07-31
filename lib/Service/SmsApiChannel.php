@@ -8,7 +8,6 @@ use OCA\MfaProvider\AppInfo\Application;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IConfig;
-use OCP\IUser;
 
 final class SmsApiChannel implements IChannel {
 
@@ -27,6 +26,10 @@ final class SmsApiChannel implements IChannel {
         $paramMsg = $this->config->getAppValue(Application::APP_ID, 'sms_api_challenge');
         $ignoreCert = (bool)$this->config->getAppValue(Application::APP_ID, 'sms_api_ignore_ssl', '0');
 
+        if ($receiver === '' || $apiUrl === '' || $paramPhone === '' || $paramMsg === '') {
+            return false;
+        }
+
         $params = [
             $paramPhone => $receiver,
             $paramMsg   => "Your verification code is: $challenge",
@@ -36,20 +39,8 @@ final class SmsApiChannel implements IChannel {
         $separator = (str_contains($apiUrl, '?') ? '&' : '?');
         $finalUrl = $apiUrl . $separator . $qs;
 
-        try {
-            $resp = $this->client->get($finalUrl, ['timeout' => 10, 'verify' => !$ignoreCert]);
-            $status = $resp->getStatusCode();
-
-            if ($status >= 200 && $status < 300) {
-                return true;
-            }
-
-            return false;
-
-        } catch (\Throwable $e) {
-            return false;
-        }
-
-        return false;
+        $resp = $this->client->get($finalUrl, ['timeout' => 10, 'verify' => !$ignoreCert]);
+        $status = $resp->getStatusCode();
+        return $status >= 200 && $status < 300;
     }
 }

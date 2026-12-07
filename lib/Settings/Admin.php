@@ -8,13 +8,13 @@ use OCA\MfaProvider\AppInfo\Application;
 use OCP\Settings\ISettings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IL10N;
 
 class Admin implements ISettings
 {
     public function __construct(
-        private IConfig $config,
+        private IAppConfig $config,
         private IL10N $l10n,
         private IAppManager $appManager,
     ){ }
@@ -28,7 +28,7 @@ class Admin implements ISettings
             'ldap_available' => $ldapAvailable,
         ];
         foreach (array_keys(AdminOptions::OPTIONS) as $key) {
-            $params[$key] = $this->config->getAppValue(Application::APP_ID, $key);
+            $params[$key] = AdminOptions::read($this->config, $key);
         }
         return new TemplateResponse(Application::APP_ID, "admin/index", $params);
     }

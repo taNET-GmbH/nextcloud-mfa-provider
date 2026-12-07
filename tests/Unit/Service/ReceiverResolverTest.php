@@ -4,30 +4,30 @@ declare(strict_types=1);
 
 namespace OCA\MfaProvider\Tests\Unit\Service;
 
+use OCA\MfaProvider\Tests\Fakes\AppConfigStub;
 use OCA\MfaProvider\Service\ILdapProxy;
 use OCA\MfaProvider\Service\ReceiverResolver;
 use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
 use OCP\Accounts\IAccountProperty;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
 final class ReceiverResolverTest extends TestCase {
 
+    use AppConfigStub;
+
     private array $configValues = [];
     private array $accountProperties = [];
-    private IConfig $config;
+    private IAppConfig $config;
     private IAccountManager $accountManager;
     private ILdapProxy $ldapProxy;
     private ReceiverResolver $resolver;
     private IUser $user;
 
     protected function setUp(): void {
-        $this->config = $this->createMock(IConfig::class);
-        $this->config->method('getAppValue')->willReturnCallback(
-            fn (string $app, string $key, string $default = '') => $this->configValues[$key] ?? $default
-        );
+        $this->config = $this->createAppConfigStub();
 
         $this->user = $this->createMock(IUser::class);
         $this->user->method('getUID')->willReturn('alice');

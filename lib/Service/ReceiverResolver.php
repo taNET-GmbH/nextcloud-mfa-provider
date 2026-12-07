@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace OCA\MfaProvider\Service;
 
-use OCA\MfaProvider\AppInfo\Application;
+use OCA\MfaProvider\Settings\AdminOptions;
 use OCP\Accounts\IAccountManager;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IUser;
 
 final class ReceiverResolver implements IReceiverResolver {
 
     public function __construct(
-        private IConfig $config,
+        private IAppConfig $config,
         private IAccountManager $accountManager,
         private ILdapProxy $ldapProxy
     ) {}
 
     #[\Override]
     public function getPhone(IUser $user): string {
-        if ($this->config->getAppValue(Application::APP_ID, 'ldap_enable') === '1') {
-            $ldapField = $this->config->getAppValue(Application::APP_ID, 'ldap_field');
+        if (AdminOptions::getBool($this->config, 'ldap_enable')) {
+            $ldapField = AdminOptions::getString($this->config, 'ldap_field');
             return $this->ldapProxy->getAttribute($user, $ldapField);
         }
         return $this->getAccountProperty($user, IAccountManager::PROPERTY_PHONE);

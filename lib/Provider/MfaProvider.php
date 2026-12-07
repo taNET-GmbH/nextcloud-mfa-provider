@@ -11,25 +11,22 @@ use OCA\MfaProvider\Service\EmailChannel;
 use OCA\MfaProvider\Service\IChannel;
 use OCA\MfaProvider\Service\SmsApiChannel;
 use OCA\MfaProvider\Service\SmsMailChannel;
+use OCA\MfaProvider\Settings\AdminOptions;
 use Psr\Log\LoggerInterface;
 use OCP\Authentication\TwoFactorAuth\IProvider;
 use OCP\IUser;
 use OCP\Template\ITemplate;
 use OCP\Template\ITemplateManager;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IRequest;
 
 class MfaProvider implements IProvider {
-
-    private const DEFAULT_TOKEN_LENGTH = 6;
-    private const DEFAULT_TOKEN_TIMEOUT = 120;
-    private const DEFAULT_SEND_COOLDOWN = 30;
 
     /** @var IChannel[] */
     private array $channels;
 
     public function __construct(
-        private IConfig $config,
+        private IAppConfig $config,
         private IRequest $request,
         private ITemplateManager $templateManager,
         private IChallengeStore $challengeStore,
@@ -59,7 +56,7 @@ class MfaProvider implements IProvider {
 
     #[\Override]
     public function isTwoFactorAuthEnabledForUser(IUser $user): bool {
-        return $this->config->getAppValue(Application::APP_ID, 'provider_enabled', '0') === '1';
+        return AdminOptions::getBool($this->config, 'provider_enabled');
     }
 
     #[\Override]
@@ -78,7 +75,7 @@ class MfaProvider implements IProvider {
 
         $template = $this->templateManager->getTemplate(Application::APP_ID, 'challenge');
         $template->assign('throttled', $throttled);
-        $template->assign('cooldown', $this->getIntOption('resend_cooldown', self::DEFAULT_SEND_COOLDOWN));
+        $template->assign('cooldown', $this->getIntOption('resend_cooldown'));
         $template->assign('redirectUrl', (string)$this->request->getParam('redirect_url', ''));
         return $template;
     }
@@ -89,9 +86,9 @@ class MfaProvider implements IProvider {
     }
 
     private function createAndSendChallenge(IUser $user): void {
-        $length = $this->getIntOption('token_length', self::DEFAULT_TOKEN_LENGTH);
-        $timeout = $this->getIntOption('token_timeout', self::DEFAULT_TOKEN_TIMEOUT);
-        $cooldown = $this->getIntOption('resend_cooldown', self::DEFAULT_SEND_COOLDOWN);
+        $length = $this->getIntOption('token_length');
+        $timeout = $this->getIntOption('token_timeout');
+        $cooldown = $this->getIntOption('resend_cooldown');
 
         $challenge = $this->codeGenerator->generate($length);
         $this->challengeStore->storeChallenge($user, $challenge, $timeout);
@@ -122,8 +119,11 @@ class MfaProvider implements IProvider {
         }
     }
 
-    private function getIntOption(string $key, int $default): int {
-        $value = (int)$this->config->getAppValue(Application::APP_ID, $key, (string)$default);
-        return $value < 1 ? $default : $value;
+    /**
+     * Positive integer option; falls back to the documented default for 0 or negative values.
+     */
+    private function getIntOption(string $key): int {
+        $value = AdminOptions::getInt($this->config, $key);
+        return $value < 1 ? (int)AdminOptions::OPTIONS[$key][1] : $value;
     }
 }

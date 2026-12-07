@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\MfaProvider\Tests\Unit\Provider;
 
+use OCA\MfaProvider\Tests\Fakes\AppConfigStub;
 use OCA\MfaProvider\AppInfo\Application;
 use OCA\MfaProvider\Provider\MfaProvider;
 use OCA\MfaProvider\Service\EmailChannel;
@@ -14,7 +15,6 @@ use OCA\MfaProvider\Service\SmsApiChannel;
 use OCA\MfaProvider\Service\SmsMailChannel;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
-use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\Mail\IMailer;
@@ -25,6 +25,8 @@ use Psr\Log\LoggerInterface;
 
 final class MfaProviderTest extends TestCase {
 
+    use AppConfigStub;
+
     private array $configValues = [];
     private IChallengeStore $challengeStore;
     private ITemplateManager $templateManager;
@@ -32,10 +34,7 @@ final class MfaProviderTest extends TestCase {
     private IUser $user;
 
     protected function setUp(): void {
-        $config = $this->createMock(IConfig::class);
-        $config->method('getAppValue')->willReturnCallback(
-            fn (string $app, string $key, string $default = '') => $this->configValues[$key] ?? $default
-        );
+        $config = $this->createAppConfigStub();
 
         $this->challengeStore = $this->createMock(IChallengeStore::class);
         $this->templateManager = $this->createMock(ITemplateManager::class);

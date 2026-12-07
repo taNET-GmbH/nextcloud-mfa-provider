@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace OCA\MfaProvider\Service;
 
-use OCA\MfaProvider\AppInfo\Application;
+use OCA\MfaProvider\Settings\AdminOptions;
 use OCP\Mail\IMailer;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IUser;
 
 final class EmailChannel implements IChannel {
 
     public function __construct(
         private IMailer $mailer,
-        private IConfig $config,
+        private IAppConfig $config,
         private IReceiverResolver $receiverResolver
     ) {}
 
@@ -24,7 +24,7 @@ final class EmailChannel implements IChannel {
 
     #[\Override]
     public function isEnabled(): bool {
-        return $this->config->getAppValue(Application::APP_ID, 'mail_enabled') === '1';
+        return AdminOptions::getBool($this->config, 'mail_enabled');
     }
 
     #[\Override]
@@ -34,7 +34,7 @@ final class EmailChannel implements IChannel {
             return false;
         }
 
-        $from = $this->config->getAppValue(Application::APP_ID, 'mail_sender');
+        $from = AdminOptions::getString($this->config, 'mail_sender');
 
         $msg = $this->mailer->createMessage();
         if ($from !== '') {

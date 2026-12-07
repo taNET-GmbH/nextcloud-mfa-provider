@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace OCA\MfaProvider\Tests\Unit\Service;
 
+use OCA\MfaProvider\Tests\Fakes\AppConfigStub;
 use OCA\MfaProvider\Service\IReceiverResolver;
 use OCA\MfaProvider\Service\SmsApiChannel;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
-use OCP\IConfig;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
 final class SmsApiChannelTest extends TestCase {
+
+    use AppConfigStub;
 
     private array $configValues = [];
     private IClient $client;
@@ -25,10 +27,7 @@ final class SmsApiChannelTest extends TestCase {
     private int $responseStatus = 200;
 
     protected function setUp(): void {
-        $config = $this->createMock(IConfig::class);
-        $config->method('getAppValue')->willReturnCallback(
-            fn (string $app, string $key, string $default = '') => $this->configValues[$key] ?? $default
-        );
+        $config = $this->createAppConfigStub();
 
         $this->client = $this->createMock(IClient::class);
         $this->client->method('get')->willReturnCallback(function (string $url, array $options) {

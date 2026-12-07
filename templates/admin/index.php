@@ -26,21 +26,21 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     <div class="form-row">
       <label class="form-label" for="token_length">Token-Länge</label>
       <div class="form-control">
-        <input id="token_length" type="number" min="4" step="1" value="<?= $h($_['token_length'] ?? '6') ?>">
+        <input id="token_length" type="number" min="4" step="1" value="<?= $h($_['token_length']) ?>">
       </div>
     </div>
 
     <div class="form-row">
       <label class="form-label" for="token_timeout">Token-Timeout (Sekunden)</label>
       <div class="form-control">
-        <input id="token_timeout" type="number" min="10" step="1" value="<?= $h($_['token_timeout'] ?? '300') ?>">
+        <input id="token_timeout" type="number" min="10" step="1" value="<?= $h($_['token_timeout']) ?>">
       </div>
     </div>
 
     <div class="form-row">
       <label class="form-label" for="resend_cooldown">Wartezeit für neuen Code (Sekunden)</label>
       <div class="form-control">
-        <input id="resend_cooldown" type="number" min="1" step="1" value="<?= $h($_['resend_cooldown'] !== '' ? $_['resend_cooldown'] : '30') ?>">
+        <input id="resend_cooldown" type="number" min="1" step="1" value="<?= $h($_['resend_cooldown']) ?>">
       </div>
     </div>
   </div>
@@ -60,7 +60,7 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     <div class="form-row">
       <label class="form-label" for="mail_sender">Absender-Adresse</label>
       <div class="form-control">
-        <input id="mail_sender" type="text" value="<?= $h($_['mail_sender'] ?? '') ?>" placeholder="z.B. noreply@domain.tld">
+        <input id="mail_sender" type="text" value="<?= $h($_['mail_sender']) ?>" placeholder="z.B. noreply@domain.tld">
       </div>
     </div>
   </div>
@@ -80,21 +80,21 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     <div class="form-row">
       <label class="form-label" for="sms_api_host">API-Host</label>
       <div class="form-control">
-        <input id="sms_api_host" type="text" value="<?= $h($_['sms_api_host'] ?? '') ?>" placeholder="z.B. https://api.domain.tld/send">
+        <input id="sms_api_host" type="text" value="<?= $h($_['sms_api_host']) ?>" placeholder="z.B. https://api.domain.tld/send">
       </div>
     </div>
 
     <div class="form-row">
       <label class="form-label" for="sms_api_phone">Parameter für Telefonnummer</label>
       <div class="form-control">
-        <input id="sms_api_phone" type="text" value="<?= $h($_['sms_api_phone'] ?? '') ?>" placeholder="z.B. phone">
+        <input id="sms_api_phone" type="text" value="<?= $h($_['sms_api_phone']) ?>" placeholder="z.B. phone">
       </div>
     </div>
 
     <div class="form-row">
       <label class="form-label" for="sms_api_challenge">Parameter für Nachricht</label>
       <div class="form-control">
-        <input id="sms_api_challenge" type="text" value="<?= $h($_['sms_api_challenge'] ?? '') ?>" placeholder="z.B. message">
+        <input id="sms_api_challenge" type="text" value="<?= $h($_['sms_api_challenge']) ?>" placeholder="z.B. message">
       </div>
     </div>
 
@@ -121,7 +121,7 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     <div class="form-row">
       <label class="form-label" for="sms_mail_suffix">Mail-Suffix</label>
       <div class="form-control">
-        <input id="sms_mail_suffix" type="text" value="<?= $h($_['sms_mail_suffix'] ?? '') ?>" placeholder="z.B. @sms.domain.tld">
+        <input id="sms_mail_suffix" type="text" value="<?= $h($_['sms_mail_suffix']) ?>" placeholder="z.B. @sms.domain.tld">
       </div>
     </div>
   </div>
@@ -146,7 +146,7 @@ $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     <div class="form-row">
       <label class="form-label" for="ldap_field">LDAP-Attribut</label>
       <div class="form-control">
-        <input id="ldap_field" type="text" value="<?= $h($_['ldap_field'] ?? 'otherMobile') ?>"
+        <input id="ldap_field" type="text" value="<?= $h($_['ldap_field']) ?>"
           placeholder="z.B. otherMobile"
           <?= (!empty($_['ldap_available']) && !empty($_['ldap_enable'])) ? '' : 'disabled' ?>>
       </div>

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace OCA\MfaProvider\Service;
 
-use OCA\MfaProvider\AppInfo\Application;
+use OCA\MfaProvider\Settings\AdminOptions;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
-use OCP\IConfig;
+use OCP\IAppConfig;
 use OCP\IUser;
 
 final class SmsApiChannel implements IChannel {
@@ -15,7 +15,7 @@ final class SmsApiChannel implements IChannel {
     private IClient $client;
 
     public function __construct(
-        private IConfig $config,
+        private IAppConfig $config,
         private IReceiverResolver $receiverResolver,
         IClientService $clientService
     ) {
@@ -29,16 +29,16 @@ final class SmsApiChannel implements IChannel {
 
     #[\Override]
     public function isEnabled(): bool {
-        return $this->config->getAppValue(Application::APP_ID, 'sms_over_api_enabled') === '1';
+        return AdminOptions::getBool($this->config, 'sms_over_api_enabled');
     }
 
     #[\Override]
     public function send(string $challenge, IUser $user): bool {
         $receiver = $this->receiverResolver->getPhone($user);
-        $apiUrl = $this->config->getAppValue(Application::APP_ID, 'sms_api_host');
-        $paramPhone = $this->config->getAppValue(Application::APP_ID, 'sms_api_phone');
-        $paramMsg = $this->config->getAppValue(Application::APP_ID, 'sms_api_challenge');
-        $ignoreCert = (bool)$this->config->getAppValue(Application::APP_ID, 'sms_api_ignore_ssl', '0');
+        $apiUrl = AdminOptions::getString($this->config, 'sms_api_host');
+        $paramPhone = AdminOptions::getString($this->config, 'sms_api_phone');
+        $paramMsg = AdminOptions::getString($this->config, 'sms_api_challenge');
+        $ignoreCert = AdminOptions::getBool($this->config, 'sms_api_ignore_ssl');
 
         if ($receiver === '' || $apiUrl === '' || $paramPhone === '' || $paramMsg === '') {
             return false;

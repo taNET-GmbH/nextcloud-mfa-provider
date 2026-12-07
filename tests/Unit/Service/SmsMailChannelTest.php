@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace OCA\MfaProvider\Tests\Unit\Service;
 
+use OCA\MfaProvider\Tests\Fakes\AppConfigStub;
 use OCA\MfaProvider\Service\IReceiverResolver;
 use OCA\MfaProvider\Service\SmsMailChannel;
-use OCP\IConfig;
 use OCP\IUser;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
 use PHPUnit\Framework\TestCase;
 
 final class SmsMailChannelTest extends TestCase {
+
+    use AppConfigStub;
 
     private array $configValues = [];
     private IMailer $mailer;
@@ -22,10 +24,7 @@ final class SmsMailChannelTest extends TestCase {
     private IUser $user;
 
     protected function setUp(): void {
-        $config = $this->createMock(IConfig::class);
-        $config->method('getAppValue')->willReturnCallback(
-            fn (string $app, string $key, string $default = '') => $this->configValues[$key] ?? $default
-        );
+        $config = $this->createAppConfigStub();
 
         $this->message = $this->createMock(IMessage::class);
         foreach (['setFrom', 'setTo', 'setSubject', 'setPlainBody'] as $method) {

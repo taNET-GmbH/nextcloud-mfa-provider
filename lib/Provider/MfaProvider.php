@@ -42,22 +42,27 @@ class MfaProvider implements IProvider {
         $this->channels = [$smsApi, $smsMail, $mail];
     }
 
+    #[\Override]
     public function getId(): string {
         return Application::APP_ID;
     }
 
+    #[\Override]
     public function getDisplayName(): string {
         return 'MFA Anbieter';
     }
 
+    #[\Override]
     public function getDescription(): string {
         return 'Ein Multi-Faktor-Anbieter mit SMS- und/oder E-Mail-Token.';
     }
 
+    #[\Override]
     public function isTwoFactorAuthEnabledForUser(IUser $user): bool {
         return $this->config->getAppValue(Application::APP_ID, 'provider_enabled', '0') === '1';
     }
 
+    #[\Override]
     public function getTemplate(IUser $user): ITemplate {
         $resendRequested = $this->request->getParam('resend') === '1';
         $needsSend = $resendRequested || !$this->challengeStore->hasChallenge($user);
@@ -78,6 +83,7 @@ class MfaProvider implements IProvider {
         return $template;
     }
 
+    #[\Override]
     public function verifyChallenge(IUser $user, string $challenge): bool {
         return $this->challengeStore->validateChallenge($user, $challenge);
     }

@@ -17,14 +17,17 @@ final class EmailChannel implements IChannel {
         private IReceiverResolver $receiverResolver
     ) {}
 
+    #[\Override]
     public function getName(): string {
         return 'mail';
     }
 
+    #[\Override]
     public function isEnabled(): bool {
         return $this->config->getAppValue(Application::APP_ID, 'mail_enabled') === '1';
     }
 
+    #[\Override]
     public function send(string $challenge, IUser $user): bool {
         $receiver = $this->receiverResolver->getEmail($user);
         if ($receiver === '') {

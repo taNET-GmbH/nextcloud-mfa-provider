@@ -22,14 +22,17 @@ final class SmsApiChannel implements IChannel {
         $this->client = $clientService->newClient();
     }
 
+    #[\Override]
     public function getName(): string {
         return 'sms-api';
     }
 
+    #[\Override]
     public function isEnabled(): bool {
         return $this->config->getAppValue(Application::APP_ID, 'sms_over_api_enabled') === '1';
     }
 
+    #[\Override]
     public function send(string $challenge, IUser $user): bool {
         $receiver = $this->receiverResolver->getPhone($user);
         $apiUrl = $this->config->getAppValue(Application::APP_ID, 'sms_api_host');

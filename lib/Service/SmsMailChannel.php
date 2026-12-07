@@ -17,14 +17,17 @@ final class SmsMailChannel implements IChannel {
         private IReceiverResolver $receiverResolver
     ) {}
 
+    #[\Override]
     public function getName(): string {
         return 'sms-mail';
     }
 
+    #[\Override]
     public function isEnabled(): bool {
         return $this->config->getAppValue(Application::APP_ID, 'sms_over_mail_enabled') === '1';
     }
 
+    #[\Override]
     public function send(string $challenge, IUser $user): bool {
         $receiver = $this->receiverResolver->getPhone($user);
         $suffix = $this->config->getAppValue(Application::APP_ID, 'sms_mail_suffix');

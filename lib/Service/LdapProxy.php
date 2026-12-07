@@ -13,6 +13,7 @@ final class LdapProxy implements ILdapProxy {
         private ILDAPProviderFactory $factory
     ) {}
 
+    #[\Override]
     public function getAttribute(IUser $user, string $attribute): string {
         if ($this->factory->isAvailable() === false) {
             return "";

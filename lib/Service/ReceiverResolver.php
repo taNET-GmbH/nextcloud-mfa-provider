@@ -17,6 +17,7 @@ final class ReceiverResolver implements IReceiverResolver {
         private ILdapProxy $ldapProxy
     ) {}
 
+    #[\Override]
     public function getPhone(IUser $user): string {
         if ($this->config->getAppValue(Application::APP_ID, 'ldap_enable') === '1') {
             $ldapField = $this->config->getAppValue(Application::APP_ID, 'ldap_field');
@@ -25,6 +26,7 @@ final class ReceiverResolver implements IReceiverResolver {
         return $this->getAccountProperty($user, IAccountManager::PROPERTY_PHONE);
     }
 
+    #[\Override]
     public function getEmail(IUser $user): string {
         return $this->getAccountProperty($user, IAccountManager::PROPERTY_EMAIL);
     }

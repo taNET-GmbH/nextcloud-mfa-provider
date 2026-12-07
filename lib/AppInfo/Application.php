@@ -18,6 +18,7 @@ class Application extends App implements IBootstrap
         parent::__construct(self::APP_ID, $urlParams);
     }
 
+    #[\Override]
     public function register(IRegistrationContext $context): void
     {
         $context->registerServiceAlias(\OCA\MfaProvider\Service\IChallengeStore::class, \OCA\MfaProvider\Service\ChallengeStore::class);
@@ -26,6 +27,7 @@ class Application extends App implements IBootstrap
         $context->registerServiceAlias(\OCA\MfaProvider\Service\IReceiverResolver::class, \OCA\MfaProvider\Service\ReceiverResolver::class);
     }
 
+    #[\Override]
     public function boot(IBootContext $context): void
     {
     }

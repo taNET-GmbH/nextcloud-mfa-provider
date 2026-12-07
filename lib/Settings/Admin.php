@@ -19,6 +19,7 @@ class Admin implements ISettings
         private IAppManager $appManager,
     ){ }
 
+    #[\Override]
     public function getForm(): TemplateResponse
     {
         $ldapAvailable = $this->appManager->isEnabledForUser('user_ldap');
@@ -32,11 +33,13 @@ class Admin implements ISettings
         return new TemplateResponse(Application::APP_ID, "admin/index", $params);
     }
 
+    #[\Override]
     public function getSection(): string
     {
         return Application::APP_ID;
     }
 
+    #[\Override]
     public function getPriority(): int
     {
         return 10;

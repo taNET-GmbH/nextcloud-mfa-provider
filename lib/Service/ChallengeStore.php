@@ -18,10 +18,12 @@ final class ChallengeStore implements IChallengeStore {
         $this->cache = $cacheFactory->createDistributed(Application::APP_ID);
     }
 
+    #[\Override]
     public function storeChallenge(IUser $user, string $challenge, int $ttlSeconds = 60): void {
         $this->cache->set($this->key($user), $challenge, $ttlSeconds);
     }
 
+    #[\Override]
     public function validateChallenge(IUser $user, string $challenge): bool {
         $challenge = trim($challenge);
         if ($challenge === '') {
@@ -39,19 +41,23 @@ final class ChallengeStore implements IChallengeStore {
         return $ok;
     }
 
+    #[\Override]
     public function hasChallenge(IUser $user): bool {
         $cached = $this->cache->get($this->key($user));
         return is_string($cached) && $cached !== '';
     }
 
+    #[\Override]
     public function clearChallenge(IUser $user): void {
         $this->cache->remove($this->key($user));
     }
 
+    #[\Override]
     public function startSendCooldown(IUser $user, int $ttlSeconds): void {
         $this->cache->set($this->cooldownKey($user), '1', $ttlSeconds);
     }
 
+    #[\Override]
     public function isSendCooldownActive(IUser $user): bool {
         return $this->cache->get($this->cooldownKey($user)) !== null;
     }

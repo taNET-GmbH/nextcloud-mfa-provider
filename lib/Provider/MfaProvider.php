@@ -75,7 +75,7 @@ final class MfaProvider implements IProvider {
 
         $template = $this->templateManager->getTemplate(Application::APP_ID, 'challenge');
         $template->assign('throttled', $throttled);
-        $template->assign('cooldown', $this->getIntOption('resend_cooldown'));
+        $template->assign('cooldown', AdminOptions::getInt($this->config, 'resend_cooldown'));
         $template->assign('redirectUrl', (string)$this->request->getParam('redirect_url', ''));
         return $template;
     }
@@ -86,9 +86,9 @@ final class MfaProvider implements IProvider {
     }
 
     private function createAndSendChallenge(IUser $user): void {
-        $length = $this->getIntOption('token_length');
-        $timeout = $this->getIntOption('token_timeout');
-        $cooldown = $this->getIntOption('resend_cooldown');
+        $length = AdminOptions::getInt($this->config, 'token_length');
+        $timeout = AdminOptions::getInt($this->config, 'token_timeout');
+        $cooldown = AdminOptions::getInt($this->config, 'resend_cooldown');
 
         $challenge = $this->codeGenerator->generate($length);
         $this->challengeStore->storeChallenge($user, $challenge, $timeout);
@@ -117,13 +117,5 @@ final class MfaProvider implements IProvider {
                 'exception' => $e,
             ]);
         }
-    }
-
-    /**
-     * Positive integer option; falls back to the documented default for 0 or negative values.
-     */
-    private function getIntOption(string $key): int {
-        $value = AdminOptions::getInt($this->config, $key);
-        return $value < 1 ? (int)AdminOptions::OPTIONS[$key][1] : $value;
     }
 }

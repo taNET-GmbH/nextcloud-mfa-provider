@@ -47,9 +47,15 @@ final class AdminOptions
         return $config->getValueBool(Application::APP_ID, $key, (bool)self::option($key, self::TYPE_BOOL));
     }
 
+    /**
+     * All int options are positive (lengths, timeouts); 0 or negative values,
+     * e.g. saved from an empty form field, fall back to the default.
+     */
     public static function getInt(IAppConfig $config, string $key): int
     {
-        return $config->getValueInt(Application::APP_ID, $key, (int)self::option($key, self::TYPE_INT));
+        $default = (int)self::option($key, self::TYPE_INT);
+        $value = $config->getValueInt(Application::APP_ID, $key, $default);
+        return $value < 1 ? $default : $value;
     }
 
     public static function getString(IAppConfig $config, string $key): string

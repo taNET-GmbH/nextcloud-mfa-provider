@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace OCA\MfaProvider\Controller;
 
 use OCA\MfaProvider\AppInfo\Application;
-use OCA\MfaProvider\Settings\Admin as AdminSettings;
 use OCA\MfaProvider\Settings\AdminOptions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IRequest;
 use OCP\IConfig;
 
@@ -26,7 +24,7 @@ class AdminController extends Controller
         $this->config = $config;
     }
 
-    #[AuthorizedAdminSetting(settings: AdminSettings::class)]
+    // Admin-only: AppFramework requires admin rights unless #[NoAdminRequired] is set.
     public function save(): JSONResponse {
         foreach (AdminOptions::OPTIONS as $key => $type) {
             $value = $this->request->getParam($key);

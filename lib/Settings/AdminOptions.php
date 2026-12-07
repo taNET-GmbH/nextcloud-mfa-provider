@@ -9,9 +9,9 @@ use OCP\IAppConfig;
 
 final class AdminOptions
 {
-    public const TYPE_BOOL = 'bool';
-    public const TYPE_INT = 'int';
-    public const TYPE_STRING = 'string';
+    public const string TYPE_BOOL = 'bool';
+    public const string TYPE_INT = 'int';
+    public const string TYPE_STRING = 'string';
 
     /**
      * Single source of truth for all admin settings: config key => [type, default].
@@ -24,7 +24,7 @@ final class AdminOptions
      *
      * @var array<string, array{0: string, 1: bool|int|string}>
      */
-    public const OPTIONS = [
+    public const array OPTIONS = [
         'provider_enabled' => [self::TYPE_BOOL, false],
         'token_length' => [self::TYPE_INT, 6],
         'token_timeout' => [self::TYPE_INT, 120],

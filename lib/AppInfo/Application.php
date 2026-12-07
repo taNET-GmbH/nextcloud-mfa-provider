@@ -11,7 +11,7 @@ use OCP\AppFramework\Bootstrap\IBootContext;
 
 final class Application extends App implements IBootstrap
 {
-    public const APP_ID = "mfa_provider";
+    public const string APP_ID = "mfa_provider";
 
     public function __construct(array $urlParams = [])
     {

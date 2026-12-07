@@ -17,8 +17,8 @@ A two-factor authentication provider for Nextcloud that sends one-time login cod
 
 ## Requirements
 
-- Nextcloud 34
-- PHP 8.2 or newer
+- Nextcloud 35
+- PHP 8.3 or newer
 - A working mail server configuration (for the email channels)
 - Optional: the *LDAP user and group backend* app (`user_ldap`) for the LDAP feature
 

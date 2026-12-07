@@ -9,7 +9,7 @@ use OCP\Settings\IIconSection;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 
-class AdminSection implements IIconSection
+final class AdminSection implements IIconSection
 {
     private IL10N $l10n;
     private IURLGenerator $url;

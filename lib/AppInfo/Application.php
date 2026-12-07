@@ -9,7 +9,7 @@ use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Bootstrap\IBootContext;
 
-class Application extends App implements IBootstrap
+final class Application extends App implements IBootstrap
 {
     public const APP_ID = "mfa_provider";
 

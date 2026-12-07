@@ -20,7 +20,7 @@ use OCP\Template\ITemplateManager;
 use OCP\IAppConfig;
 use OCP\IRequest;
 
-class MfaProvider implements IProvider {
+final class MfaProvider implements IProvider {
 
     /** @var IChannel[] */
     private array $channels;

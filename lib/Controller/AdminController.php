@@ -10,7 +10,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IAppConfig;
 
-class AdminController extends Controller
+final class AdminController extends Controller
 {
     private IAppConfig $config;
 

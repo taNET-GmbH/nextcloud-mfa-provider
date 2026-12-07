@@ -11,7 +11,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IAppConfig;
 use OCP\IL10N;
 
-class Admin implements ISettings
+final class Admin implements ISettings
 {
     public function __construct(
         private IAppConfig $config,

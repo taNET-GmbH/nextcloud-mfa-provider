@@ -20,14 +20,7 @@ final class LdapProxy implements ILdapProxy {
 
         $ldap = $this->factory->getLDAPProvider();
         try {
-            $value = $ldap->getUserAttribute($user->getUID(), $attribute);
-            if ($value === null) {
-                return "";
-            }
-            if (is_array($value)) {
-                return $value[0] ?? "";
-            }
-            return (string)$value;
+            return $ldap->getUserAttribute($user->getUID(), $attribute) ?? "";
         } catch (\Throwable $e) {
             return "";
         }

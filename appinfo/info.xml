@@ -4,7 +4,7 @@
 	<name>Nextcloud MFA Provider</name>
 	<summary>MFA Provider</summary>
 	<description>A multi-factor provider with sms and / or mail token.</description>
-	<version>0.1.0</version>
+	<version>1.0.0</version>
 	<licence>agpl</licence>
 	<author>Marius Preuss</author>
 	<namespace>MfaProvider</namespace>

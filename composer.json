@@ -3,7 +3,10 @@
     "description": "A multi-factor provider for Nextcloud with sms and / or mail token.",
     "license": "AGPL-3.0-or-later",
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.27"
+        }
     },
     "autoload": {
         "psr-4": {
@@ -16,8 +19,11 @@
             "OCP\\": "vendor/nextcloud/ocp/OCP/"
         }
     },
+    "require": {
+        "php": "^8.2"
+    },
     "require-dev": {
-        "nextcloud/ocp": "dev-stable31",
+        "nextcloud/ocp": "dev-stable34",
         "phpunit/phpunit": "^10.5",
         "psr/log": "^3.0"
     },

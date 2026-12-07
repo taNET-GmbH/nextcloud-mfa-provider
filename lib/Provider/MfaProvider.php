@@ -14,7 +14,8 @@ use OCA\MfaProvider\Service\SmsMailChannel;
 use Psr\Log\LoggerInterface;
 use OCP\Authentication\TwoFactorAuth\IProvider;
 use OCP\IUser;
-use OCP\Template;
+use OCP\Template\ITemplate;
+use OCP\Template\ITemplateManager;
 use OCP\IConfig;
 use OCP\IRequest;
 
@@ -30,6 +31,7 @@ class MfaProvider implements IProvider {
     public function __construct(
         private IConfig $config,
         private IRequest $request,
+        private ITemplateManager $templateManager,
         private IChallengeStore $challengeStore,
         private ICodeGenerator $codeGenerator,
         private LoggerInterface $logger,
@@ -56,7 +58,7 @@ class MfaProvider implements IProvider {
         return $this->config->getAppValue(Application::APP_ID, 'provider_enabled', '0') === '1';
     }
 
-    public function getTemplate(IUser $user): Template {
+    public function getTemplate(IUser $user): ITemplate {
         $resendRequested = $this->request->getParam('resend') === '1';
         $needsSend = $resendRequested || !$this->challengeStore->hasChallenge($user);
 
@@ -69,7 +71,7 @@ class MfaProvider implements IProvider {
             }
         }
 
-        $template = new Template(Application::APP_ID, 'challenge');
+        $template = $this->templateManager->getTemplate(Application::APP_ID, 'challenge');
         $template->assign('throttled', $throttled);
         $template->assign('cooldown', $this->getIntOption('resend_cooldown', self::DEFAULT_SEND_COOLDOWN));
         $template->assign('redirectUrl', (string)$this->request->getParam('redirect_url', ''));

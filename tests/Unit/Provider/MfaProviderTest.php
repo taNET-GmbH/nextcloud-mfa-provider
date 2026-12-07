@@ -18,6 +18,8 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\Mail\IMailer;
+use OCP\Template\ITemplate;
+use OCP\Template\ITemplateManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -25,6 +27,7 @@ final class MfaProviderTest extends TestCase {
 
     private array $configValues = [];
     private IChallengeStore $challengeStore;
+    private ITemplateManager $templateManager;
     private MfaProvider $provider;
     private IUser $user;
 
@@ -35,6 +38,7 @@ final class MfaProviderTest extends TestCase {
         );
 
         $this->challengeStore = $this->createMock(IChallengeStore::class);
+        $this->templateManager = $this->createMock(ITemplateManager::class);
 
         $resolver = $this->createMock(IReceiverResolver::class);
         $mailer = $this->createMock(IMailer::class);
@@ -44,6 +48,7 @@ final class MfaProviderTest extends TestCase {
         $this->provider = new MfaProvider(
             $config,
             $this->createMock(IRequest::class),
+            $this->templateManager,
             $this->challengeStore,
             $this->createMock(ICodeGenerator::class),
             $this->createMock(LoggerInterface::class),
@@ -77,5 +82,26 @@ final class MfaProviderTest extends TestCase {
 
         $this->assertTrue($this->provider->verifyChallenge($this->user, '123456'));
         $this->assertFalse($this->provider->verifyChallenge($this->user, '123456'));
+    }
+
+    public function testGetTemplateRendersChallengeTemplate(): void {
+        $this->challengeStore->method('hasChallenge')->willReturn(true);
+
+        $assigned = [];
+        $template = $this->createMock(ITemplate::class);
+        $template->method('assign')->willReturnCallback(
+            function (string $key, mixed $value) use (&$assigned): void {
+                $assigned[$key] = $value;
+            }
+        );
+        $this->templateManager->expects($this->once())
+            ->method('getTemplate')
+            ->with(Application::APP_ID, 'challenge')
+            ->willReturn($template);
+
+        $this->assertSame($template, $this->provider->getTemplate($this->user));
+        $this->assertFalse($assigned['throttled']);
+        $this->assertSame(30, $assigned['cooldown']);
+        $this->assertSame('', $assigned['redirectUrl']);
     }
 }

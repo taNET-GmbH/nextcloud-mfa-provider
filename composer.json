@@ -25,9 +25,11 @@
     "require-dev": {
         "nextcloud/ocp": "dev-stable34",
         "phpunit/phpunit": "^10.5",
-        "psr/log": "^3.0"
+        "psr/log": "^3.0",
+        "vimeo/psalm": "^6.0"
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "psalm": "psalm --no-cache --threads=1 --show-info=true"
     }
 }
